@@ -1,0 +1,1 @@
+CREATE DATABASE oficio_os ENCODING 'UTF8';

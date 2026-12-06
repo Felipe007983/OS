@@ -1,0 +1,574 @@
+/* ==========================================================================
+   Página inicial — cada seção tem a própria composição
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- Abertura */
+
+.hero {
+  padding-top: clamp(40px, 6vw, 88px);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
+  gap: clamp(40px, 6vw, 96px);
+  align-items: center;
+}
+
+.hero-copy .eyebrow {
+  margin-bottom: 28px;
+}
+
+.hero-copy .display {
+  max-width: 13ch;
+}
+
+.hero-copy .lead {
+  margin-top: 28px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+/* Ficha do produto em destaque */
+.sheet {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.sheet-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.sheet-head span:last-child {
+  color: var(--ink);
+  background: var(--signal);
+  padding: 2px 8px;
+  margin: -2px 0;
+}
+
+.sheet-stage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 0.86;
+  background:
+    linear-gradient(var(--line-soft) 1px, transparent 1px) 0 0 / 100% 25%,
+    var(--surface);
+}
+
+.sheet-art {
+  width: 64%;
+  height: 92%;
+  transition: transform 0.4s ease;
+}
+
+.sheet-stage:hover .sheet-art {
+  transform: translateY(-4px);
+}
+
+.sheet-body {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.sheet-name {
+  font-weight: 650;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.sheet-specs {
+  display: grid;
+}
+
+.sheet-specs div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.88rem;
+}
+
+.sheet-specs dt {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  padding-top: 2px;
+}
+
+.sheet-body .link-arrow {
+  justify-self: start;
+  font-size: 0.9rem;
+}
+
+.hero-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: clamp(48px, 6vw, 88px);
+  border-top: 1px solid var(--ink);
+}
+
+.hero-facts li {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 12px;
+  padding: 22px 28px 26px 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.hero-facts li + li {
+  padding-left: 28px;
+  border-left: 1px solid var(--line);
+}
+
+.hero-facts .mono {
+  font-size: 0.78rem;
+  color: var(--ink);
+  padding-top: 2px;
+}
+
+@media (max-width: 960px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sheet {
+    max-width: 560px;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-facts li,
+  .hero-facts li + li {
+    padding: 16px 0;
+    border-left: 0;
+  }
+
+  .hero-facts li + li {
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* ---------------------------------------------------------------- Índice das linhas */
+
+.line-index {
+  border-top: 1px solid var(--ink);
+}
+
+.line-row {
+  display: grid;
+  grid-template-columns: 56px minmax(180px, 1.1fr) minmax(0, 2fr) 84px 76px 28px;
+  gap: 24px;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  transition: background-color 0.15s ease, padding 0.2s ease;
+}
+
+.line-row:hover {
+  background: var(--surface);
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.line-num {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.line-name {
+  font-size: 1.3rem;
+  font-weight: 650;
+  font-stretch: 84%;
+  line-height: 1.15;
+}
+
+.line-desc {
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.line-count {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+.line-thumb {
+  width: 76px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+}
+
+.line-thumb svg {
+  width: 100%;
+  height: 100%;
+}
+
+.line-go {
+  color: var(--muted);
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.line-row:hover .line-go {
+  color: var(--ink);
+  transform: translate(2px, -2px);
+}
+
+@media (max-width: 960px) {
+  .line-row {
+    grid-template-columns: 40px minmax(0, 1fr) 64px 24px;
+    grid-template-areas:
+      'num name thumb go'
+      'num desc thumb go'
+      'num count thumb go';
+    gap: 4px 16px;
+  }
+
+  .line-num { grid-area: num; align-self: start; padding-top: 6px; }
+  .line-name { grid-area: name; }
+  .line-desc { grid-area: desc; }
+  .line-count { grid-area: count; text-align: left; }
+  .line-thumb { grid-area: thumb; width: 64px; height: 64px; }
+  .line-go { grid-area: go; }
+}
+
+@media (max-width: 520px) {
+  .line-row {
+    grid-template-columns: 32px minmax(0, 1fr) 20px;
+    grid-template-areas:
+      'num name go'
+      'num desc go'
+      'num count go';
+  }
+
+  .line-thumb {
+    display: none;
+  }
+
+  .line-name {
+    font-size: 1.15rem;
+  }
+
+  .line-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-row:hover {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- Peça por peça */
+
+.parts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(40px, 6vw, 96px);
+  align-items: center;
+}
+
+.parts-art {
+  position: relative;
+  aspect-ratio: 1 / 0.92;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-dark);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 12.5% 100%,
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 100% 12.5%;
+}
+
+.parts-art svg {
+  width: 74%;
+  height: 90%;
+}
+
+.parts-caption {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  right: 16px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--on-dark-muted);
+}
+
+.parts-copy .eyebrow {
+  margin-bottom: 20px;
+}
+
+.parts-copy .lead {
+  margin-top: 20px;
+}
+
+.parts-list {
+  margin: 32px 0 36px;
+  border-top: 1px solid var(--line-dark);
+}
+
+.parts-list li {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line-dark);
+}
+
+.parts-list .mono {
+  color: var(--signal);
+  font-size: 0.8rem;
+  padding-top: 2px;
+}
+
+.parts-list b {
+  font-weight: 600;
+}
+
+.parts-list p {
+  font-size: 0.9rem;
+  color: var(--on-dark-muted);
+  margin-top: 2px;
+}
+
+@media (max-width: 900px) {
+  .parts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .parts-art {
+    max-width: 520px;
+  }
+}
+
+/* ---------------------------------------------------------------- Como comprar */
+
+.process-band {
+  background: var(--paper-2);
+}
+
+.process-head {
+  display: grid;
+  gap: 16px;
+  max-width: 640px;
+  margin-bottom: clamp(36px, 4vw, 56px);
+}
+
+.process {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  counter-reset: step;
+}
+
+.process li {
+  position: relative;
+  padding: 28px 32px 0 0;
+  border-top: 2px solid var(--ink);
+}
+
+.process li::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  background: var(--signal);
+  border: 2px solid var(--ink);
+}
+
+.process-n {
+  display: block;
+  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  font-weight: 700;
+  font-stretch: 70%;
+  line-height: 1;
+  color: var(--ink-3);
+  margin-bottom: 18px;
+}
+
+.process h3 {
+  font-size: 1.2rem;
+  margin-bottom: 8px;
+}
+
+.process p {
+  color: var(--ink-soft);
+  max-width: 34ch;
+}
+
+@media (max-width: 760px) {
+  .process {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .process li {
+    padding-right: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- A empresa */
+
+.about-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(40px, 6vw, 96px);
+  align-items: start;
+}
+
+.statement {
+  margin-top: 24px;
+  font-size: var(--t-2xl);
+  font-stretch: 80%;
+  font-weight: 650;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.about-body {
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+  padding-top: 8px;
+  color: var(--ink-soft);
+  font-size: 1.05rem;
+}
+
+.principles {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--line);
+}
+
+.principles div {
+  padding: 16px 16px 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.principles div:nth-child(even) {
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+}
+
+.principles dt {
+  font-weight: 650;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.principles dd {
+  font-size: 0.9rem;
+}
+
+@media (max-width: 900px) {
+  .about-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .principles {
+    grid-template-columns: 1fr;
+  }
+
+  .principles div:nth-child(even) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- Faixa de contato */
+
+.contact-band {
+  padding: clamp(56px, 6vw, 96px) 0;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.contact-band-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px clamp(40px, 6vw, 96px);
+  align-items: center;
+}
+
+.contact-band-grid .lead {
+  margin-top: 16px;
+}
+
+.contact-card {
+  display: grid;
+  gap: 24px;
+}
+
+.contact-card dl {
+  border-top: 1px solid var(--ink);
+}
+
+.contact-card dl div {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.contact-card dt {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  padding-top: 3px;
+}
+
+.contact-card dd {
+  font-weight: 600;
+}
+
+.contact-card a:hover {
+  text-decoration: underline;
+}
+
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 860px) {
+  .contact-band-grid {
+    grid-template-columns: 1fr;
+  }
+}

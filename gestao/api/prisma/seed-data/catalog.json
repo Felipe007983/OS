@@ -1,0 +1,683 @@
+{
+  "settings": {
+    "companyName": "Alliança Safety",
+    "phoneDisplay": "(34) 99240-6890",
+    "whatsapp": "5534992406890",
+    "contactName": "Rodrigo",
+    "city": "Uberlândia – MG",
+    "instagram": "",
+    "heroLabel": "EPI agrícola e uniformes",
+    "heroTitle": "Equipamentos de proteção para quem trabalha",
+    "heroHighlight": "no campo",
+    "heroSubtitle": "Conjuntos para aplicação de defensivos, bonés árabes, uniformes, perneiras, luvas e respiradores. Vendemos para fazendas, usinas e empresas, com orçamento pelo WhatsApp.",
+    "heroProductId": 1,
+    "featuredIds": [
+      1,
+      11,
+      19,
+      18
+    ],
+    "showStock": false
+  },
+  "categories": [
+    {
+      "key": "Agrícola",
+      "label": "Vestimentas Agrícolas",
+      "short": "EPI agrícola",
+      "description": "Conjuntos e macacões para aplicação de defensivos, com proteção impermeável nas pernas e tecido que aguenta de 30 a 60 lavagens."
+    },
+    {
+      "key": "Cabeça",
+      "label": "Cabeça e Rosto",
+      "short": "Bonés árabes",
+      "description": "Bonés árabes, toucas, balaclavas e capacetes que protegem cabeça, nuca e pescoço do sol e da névoa de produtos."
+    },
+    {
+      "key": "Uniformes",
+      "label": "Uniformes",
+      "short": "Uniformes",
+      "description": "Macacões, calças e blusas em brim, malha fria e helanca, com ou sem faixa refletiva. Direto da fábrica."
+    },
+    {
+      "key": "Respiratória",
+      "label": "Proteção Respiratória",
+      "short": "Respiradores",
+      "description": "Respiradores PFF2 com e sem válvula para poeiras, névoas e fumos."
+    },
+    {
+      "key": "Mãos",
+      "label": "Proteção das Mãos",
+      "short": "Luvas",
+      "description": "Luvas de vaqueta macias e resistentes para o trabalho pesado."
+    },
+    {
+      "key": "Pernas",
+      "label": "Proteção das Pernas",
+      "short": "Perneiras",
+      "description": "Perneiras com velcro contra picadas de animais peçonhentos, galhos e ferramentas de corte."
+    },
+    {
+      "key": "Acessórios",
+      "label": "Acessórios",
+      "short": "Acessórios",
+      "description": "Porta-lima e outros itens que deixam o dia no campo mais seguro."
+    },
+    {
+      "key": "Campo",
+      "label": "Apoio ao Campo",
+      "short": "Barracas sanitárias",
+      "description": "Barracas sanitárias com vaso portátil e lavatório para as frentes de trabalho (NR-31)."
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "name": "Conjunto de Pulverização Modelo Costal S/SOB",
+      "category": "Agrícola",
+      "description": "Kit completo para aplicação de defensivos com pulverizador costal. Tecido que aguenta 60 lavagens.",
+      "price": 0,
+      "ca": "34.289",
+      "photos": [
+        "/products/1000373997-768x1024.jpg",
+        "/products/1000369061-576x1024.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Composição",
+          "value": "Boné, blusa, calça com proteção impermeável, avental e manual"
+        },
+        {
+          "label": "Durabilidade",
+          "value": "60 lavagens"
+        },
+        {
+          "label": "Tamanhos",
+          "value": "P, M, G, GG, XG, XXG, XXGG"
+        }
+      ],
+      "art": "conjunto",
+      "color": "#F2F2EE",
+      "artOpts": {
+        "light": true
+      },
+      "isVisible": true
+    },
+    {
+      "id": 2,
+      "name": "Macacão Aplitox Cretone 40 Lavadas",
+      "category": "Agrícola",
+      "description": "Macacão para aplicação de defensivos com proteção impermeável nas pernas. Aguenta 40 lavagens.",
+      "price": 0,
+      "ca": "34.289",
+      "photos": [
+        "/products/1000371346-768x1024.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Tecido",
+          "value": "Cretone"
+        },
+        {
+          "label": "Durabilidade",
+          "value": "40 lavagens"
+        },
+        {
+          "label": "Tamanhos",
+          "value": "P, M, G, GG, XG, XXG, XXGG"
+        }
+      ],
+      "art": "conjunto",
+      "color": "#C8B88A",
+      "artParts": [
+        "bone",
+        "blusa",
+        "calca",
+        "imper"
+      ],
+      "partNotes": {
+        "bone": "Capuz integrado que protege cabeça e pescoço durante a aplicação."
+      },
+      "isVisible": true
+    },
+    {
+      "id": 3,
+      "name": "EPI Agrícola Nat Clean Cód. ECO33SS",
+      "category": "Agrícola",
+      "description": "Conjunto agrícola completo, de fabricação nacional, para 30 a 40 lavagens.",
+      "price": 0,
+      "badge": "100% nacional",
+      "code": "ECO33SS",
+      "photos": [
+        "/products/1000354553-709x1024.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Composição",
+          "value": "Boné árabe, camisa manga longa, calça com proteção impermeável e manual"
+        },
+        {
+          "label": "Durabilidade",
+          "value": "30 a 40 lavagens"
+        },
+        {
+          "label": "Tamanhos",
+          "value": "P, M, G, GG, XG, XXG, XXGG"
+        }
+      ],
+      "art": "conjunto",
+      "color": "#BFB28A",
+      "artParts": [
+        "bone",
+        "blusa",
+        "calca",
+        "imper"
+      ],
+      "isVisible": true
+    },
+    {
+      "id": 4,
+      "name": "EPI Agrícola Sarja 60 Lavadas",
+      "category": "Agrícola",
+      "description": "Conjunto agrícola em sarja, mais encorpado, que aguenta 60 lavagens. Disponível em branco, cáqui e azul.",
+      "price": 0,
+      "photos": [
+        "/products/1000373998-1.jpg",
+        "/products/1000354554-709x1024.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Tecido",
+          "value": "Sarja"
+        },
+        {
+          "label": "Cores",
+          "value": "Branco, cáqui e azul"
+        },
+        {
+          "label": "Durabilidade",
+          "value": "60 lavagens"
+        }
+      ],
+      "art": "conjunto",
+      "color": "#2E4FA3",
+      "artParts": [
+        "bone",
+        "blusa",
+        "calca",
+        "imper"
+      ],
+      "isVisible": true
+    },
+    {
+      "id": 5,
+      "name": "Macacão Brim Manga Longa",
+      "category": "Uniformes",
+      "description": "Uniforme inteiriço em brim para serviços gerais. Linha PRO, indústria brasileira.",
+      "price": 0,
+      "badge": "Direto da fábrica",
+      "photos": [
+        "/products/IMG-20250502-WA00691-768x1024.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Tecido",
+          "value": "Brim"
+        },
+        {
+          "label": "Uso",
+          "value": "Serviços gerais"
+        }
+      ],
+      "art": "macacao",
+      "color": "#2E5DB8",
+      "artParts": [
+        "corpo",
+        "mangas",
+        "ziper",
+        "bolsos"
+      ],
+      "isVisible": true
+    },
+    {
+      "id": 6,
+      "name": "Macacão Brim Apicultor",
+      "category": "Uniformes",
+      "description": "Macacão de brim para apicultura, com chapéu de aba e tela de proteção facial.",
+      "price": 0,
+      "badge": "Direto da fábrica",
+      "photos": [
+        "/products/1000381733-920x1024.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Tecido",
+          "value": "Brim"
+        },
+        {
+          "label": "Uso",
+          "value": "Apicultura"
+        }
+      ],
+      "art": "macacao",
+      "color": "#F2F2F2",
+      "artOpts": {
+        "mesh": true
+      },
+      "isVisible": true
+    },
+    {
+      "id": 7,
+      "name": "Calça Brim com Faixa Refletiva",
+      "category": "Uniformes",
+      "description": "Calça de brim com faixa refletiva de 5 cm abaixo do joelho, ajuste com cordão elástico e 4 bolsos.",
+      "price": 0,
+      "photos": [
+        "/products/1000371344-768x1024.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Faixa",
+          "value": "5 cm, verde ou cinza"
+        },
+        {
+          "label": "Bolsos",
+          "value": "4"
+        },
+        {
+          "label": "Cores",
+          "value": "Cinza, azul e laranja"
+        },
+        {
+          "label": "Tamanhos",
+          "value": "P, M, G, GG, XG, XXG, XXGG"
+        }
+      ],
+      "art": "calca",
+      "color": "#7B8794",
+      "isVisible": true
+    },
+    {
+      "id": 8,
+      "name": "Blusa Malha Fria Manga Longa com Faixa Refletiva",
+      "category": "Uniformes",
+      "description": "Blusa de malha fria, gola redonda e manga longa, com faixa refletiva nos braços e no tórax.",
+      "price": 0,
+      "photos": [
+        "/products/1000371340-768x1024.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Faixa",
+          "value": "5 cm, verde ou cinza"
+        },
+        {
+          "label": "Cores",
+          "value": "Cinza, laranja e azul"
+        },
+        {
+          "label": "Tamanhos",
+          "value": "P, M, G, GG, XG, XXG, XXGG"
+        }
+      ],
+      "art": "blusa",
+      "color": "#2E5DB8",
+      "isVisible": true
+    },
+    {
+      "id": 9,
+      "name": "Blusa Malha Helanca",
+      "category": "Uniformes",
+      "description": "Blusa manga longa em malha helanca, leve e com proteção contra o sol.",
+      "price": 0,
+      "badge": "Direto da fábrica",
+      "ca": "31.577",
+      "photos": [
+        "/products/1000381739.jpg"
+      ],
+      "specs": [],
+      "art": "blusa",
+      "color": "#2347C4",
+      "artParts": [
+        "gola",
+        "corpo",
+        "mangas"
+      ],
+      "isVisible": true
+    },
+    {
+      "id": 10,
+      "name": "Calça Malha Helanca",
+      "category": "Uniformes",
+      "description": "Calça em malha helanca com cintura em elástico, confortável para o campo.",
+      "price": 0,
+      "badge": "Direto da fábrica",
+      "ca": "31.576",
+      "photos": [
+        "/products/1000381738.jpg"
+      ],
+      "specs": [],
+      "art": "calca",
+      "color": "#2347C4",
+      "artParts": [
+        "cos",
+        "pernas"
+      ],
+      "isVisible": true
+    },
+    {
+      "id": 11,
+      "name": "Boné Árabe Helanca com Aba Azul Royal",
+      "category": "Cabeça",
+      "description": "Boné árabe em helanca com aba frontal e protetor de nuca. Indústria brasileira.",
+      "price": 0,
+      "badge": "Linha PRO",
+      "ca": "46.206",
+      "photos": [
+        "/products/1000362797-768x1024.jpg",
+        "/products/IMG_20250417_010643_326-576x1024.webp"
+      ],
+      "specs": [],
+      "art": "bone",
+      "color": "#2347C4",
+      "artParts": [
+        "copa",
+        "aba",
+        "protetor"
+      ],
+      "isVisible": true
+    },
+    {
+      "id": 12,
+      "name": "Boné Árabe Helanca com Aba Laranja",
+      "category": "Cabeça",
+      "description": "Boné árabe em helanca laranja, de alta visibilidade, com aba e protetor de nuca.",
+      "price": 0,
+      "badge": "Linha PRO",
+      "ca": "46.206",
+      "photos": [
+        "/products/1000349938-768x1024.jpg"
+      ],
+      "specs": [],
+      "art": "bone",
+      "color": "#F26A1B",
+      "artParts": [
+        "copa",
+        "aba",
+        "protetor"
+      ],
+      "isVisible": true
+    },
+    {
+      "id": 13,
+      "name": "Boné Árabe Brim Branco",
+      "category": "Cabeça",
+      "description": "Boné árabe em brim branco, mais fresco sob o sol forte.",
+      "price": 0,
+      "badge": "Pronta entrega",
+      "ca": "31.442",
+      "photos": [
+        "/products/1000381734.jpg"
+      ],
+      "specs": [],
+      "art": "bone",
+      "color": "#EDEDE8",
+      "artParts": [
+        "copa",
+        "aba",
+        "protetor"
+      ],
+      "isVisible": true
+    },
+    {
+      "id": 14,
+      "name": "Boné Árabe Brim Verde",
+      "category": "Cabeça",
+      "description": "Boné árabe em brim verde com aba e protetor de nuca.",
+      "price": 0,
+      "badge": "Pronta entrega",
+      "photos": [
+        "/products/1000381740-1.jpg"
+      ],
+      "specs": [],
+      "art": "bone",
+      "color": "#1F7A4D",
+      "artParts": [
+        "copa",
+        "aba",
+        "protetor"
+      ],
+      "isVisible": true
+    },
+    {
+      "id": 15,
+      "name": "Touca Helanca sem Aba",
+      "category": "Cabeça",
+      "description": "Touca em helanca sem aba, que cobre cabeça, orelhas e pescoço. Combina com óculos e capacete.",
+      "price": 0,
+      "badge": "Linha PRO",
+      "ca": "46.206",
+      "photos": [
+        "/products/1000321381-768x1024.jpg"
+      ],
+      "specs": [],
+      "art": "bone",
+      "color": "#2347C4",
+      "artParts": [
+        "copa",
+        "protetor"
+      ],
+      "isVisible": true
+    },
+    {
+      "id": 16,
+      "name": "Balaclava Helanca Light",
+      "category": "Cabeça",
+      "description": "Balaclava de helanca, tamanho único, produto nacional.",
+      "price": 0,
+      "ca": "46.206",
+      "photos": [
+        "/products/1000371342-768x1024.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Tamanho",
+          "value": "Único"
+        },
+        {
+          "label": "Cores",
+          "value": "Azul, cinza, cáqui, verde e preta"
+        }
+      ],
+      "art": "bone",
+      "color": "#4B5563",
+      "artOpts": {
+        "slot": true
+      },
+      "artParts": [
+        "copa",
+        "protetor"
+      ],
+      "partNotes": {
+        "protetor": "Cobre rosto, pescoço e nuca, deixando só a abertura dos olhos."
+      },
+      "isVisible": true
+    },
+    {
+      "id": 17,
+      "name": "Touca Brim Soldador",
+      "category": "Cabeça",
+      "description": "Touca de brim com visor em tela, para soldagem e serviços com fagulhas.",
+      "price": 0,
+      "badge": "Pronta entrega",
+      "photos": [
+        "/products/1000381743.jpg",
+        "/products/1000381741.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Cores",
+          "value": "Verde e bege"
+        }
+      ],
+      "art": "bone",
+      "color": "#6E8F86",
+      "artParts": [
+        "copa",
+        "protetor",
+        "tela"
+      ],
+      "isVisible": true
+    },
+    {
+      "id": 18,
+      "name": "Luva de Vaqueta",
+      "category": "Mãos",
+      "description": "Luva de couro vaqueta, macia e resistente, para manusear ferramentas e materiais.",
+      "price": 0,
+      "badge": "Pronta entrega",
+      "photos": [
+        "/products/1000381742.jpg"
+      ],
+      "specs": [],
+      "art": "luva",
+      "color": "#F3EEE6",
+      "artOpts": {
+        "accent": "#2B4FA8"
+      },
+      "isVisible": true
+    },
+    {
+      "id": 19,
+      "name": "Perneira de Proteção Modelo Velcro",
+      "category": "Pernas",
+      "description": "Perneira com fechamento em velcro que protege a canela contra picadas de animais peçonhentos e cortes.",
+      "price": 0,
+      "badge": "100% nacional",
+      "photos": [
+        "/products/1000381722-709x1024.jpg",
+        "/products/IMG-20230920-WA0181.jpg"
+      ],
+      "specs": [],
+      "art": "perneira",
+      "color": "#3A3F47",
+      "isVisible": true
+    },
+    {
+      "id": 20,
+      "name": "Porta-Lima",
+      "category": "Acessórios",
+      "description": "Suporte impermeável para lima, em plástico injetado com presilha retrátil para usar na cintura.",
+      "price": 0,
+      "badge": "Pronta entrega",
+      "code": "515",
+      "photos": [
+        "/products/1000381716.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Código",
+          "value": "515"
+        },
+        {
+          "label": "Material",
+          "value": "Plástico injetado"
+        }
+      ],
+      "art": "portaLima",
+      "color": "#1F2937",
+      "isVisible": true
+    },
+    {
+      "id": 21,
+      "name": "Capacete de Segurança Classe B com Jugular",
+      "category": "Cabeça",
+      "description": "Capacete classe B com suspensão e jugular. Disponível em 9 cores para identificar funções na equipe.",
+      "price": 0,
+      "photos": [
+        "/products/1000381732.jpg"
+      ],
+      "specs": [
+        {
+          "label": "Cores",
+          "value": "Amarelo, vermelho, preto, laranja, marrom, branco, azul, verde e cinza"
+        },
+        {
+          "label": "Classe",
+          "value": "B"
+        }
+      ],
+      "art": "capacete",
+      "color": "#FCEE14",
+      "isVisible": true
+    },
+    {
+      "id": 22,
+      "name": "Respirador PFF2 com Válvula",
+      "category": "Respiratória",
+      "description": "Respirador PFF2 com válvula de exalação, para poeiras, névoas e fumos.",
+      "price": 0,
+      "photos": [
+        "/products/1000381731.jpg"
+      ],
+      "specs": [],
+      "art": "respirador",
+      "color": "#2B4FA8",
+      "isVisible": true
+    },
+    {
+      "id": 23,
+      "name": "Respirador PFF2 sem Válvula",
+      "category": "Respiratória",
+      "description": "Respirador PFF2 sem válvula, leve e econômico.",
+      "price": 0,
+      "photos": [
+        "/products/1000381731.jpg"
+      ],
+      "specs": [],
+      "art": "respirador",
+      "color": "#2B4FA8",
+      "artParts": [
+        "elasticos",
+        "concha",
+        "clipe"
+      ],
+      "isVisible": true
+    },
+    {
+      "id": 24,
+      "name": "Barraca Sanitária Modelo Fast",
+      "category": "Campo",
+      "description": "Banheiro de campo completo: barraca, vaso portátil e lavatório com reservatório. Monta em minutos.",
+      "price": 0,
+      "badge": "Pronta entrega",
+      "photos": [
+        "/products/1000352598-909x1024.jpg"
+      ],
+      "specs": [],
+      "art": "barraca",
+      "color": "#2B7BE0",
+      "isVisible": true
+    },
+    {
+      "id": 25,
+      "name": "Barraca Sanitária Modelo Apache",
+      "category": "Campo",
+      "description": "Barraca sanitária modelo Apache para frentes de trabalho no campo.",
+      "price": 0,
+      "badge": "Pronta entrega",
+      "photos": [
+        "/products/1000352596.jpg"
+      ],
+      "specs": [],
+      "art": "barraca",
+      "color": "#2B7BE0",
+      "artParts": [
+        "vaso",
+        "lona",
+        "porta",
+        "janela"
+      ],
+      "isVisible": true
+    }
+  ]
+}

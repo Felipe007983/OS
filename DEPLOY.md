@@ -1,220 +1,86 @@
-# Deploy — Vercel + Supabase
+# Publicação no servidor
 
-Guia passo a passo para subir o **Ofício OS** com:
-- **Frontend** → Vercel
-- **Backend** → Vercel
-- **Banco** → Supabase (PostgreSQL)
-
----
-
-## Parte 1 — Configurar o Supabase (faça isso primeiro)
-
-### 1. Criar o projeto
-
-1. Acesse [supabase.com](https://supabase.com) e faça login
-2. Clique em **New Project**
-3. Escolha um nome (ex: `oficio-os`)
-4. Defina uma **senha forte** para o banco — **anote essa senha**
-5. Escolha a região mais próxima (ex: `South America (São Paulo)`)
-6. Clique em **Create new project** e aguarde ~2 minutos
-
-### 2. Copiar as URLs de conexão
-
-1. No painel do Supabase, vá em **Project Settings** (ícone de engrenagem)
-2. Clique em **Database**
-3. Role até **Connection string** e selecione **URI**
-
-Você vai precisar de **duas** URLs:
-
-#### URL 1 — `DATABASE_URL` (pooler, para a API na Vercel)
-
-- Modo: **Transaction**
-- Porta: **6543**
-- Marque **Use connection pooling**
-- Copie a URL. Ela deve ficar assim:
+Um servidor Linux (Ubuntu 22.04/24.04 ou Debian 12) com Nginx na frente de quatro processos Node, todos ouvindo só em `127.0.0.1`.
 
 ```
-postgresql://postgres.[PROJECT_REF]:[SENHA]@aws-0-sa-east-1.pooler.supabase.com:6543/postgres?pgbouncer=true
+                   ┌──────────────────────────── Nginx :80 → :443 (HTTPS) ───────────────────────────┐
+ dominio.com.br    │ /                → 127.0.0.1:4000  allianca-site          (site institucional)  │
+                   │ /api/public/, /uploads/ → 127.0.0.1:3002                                         │
+ app.dominio.com.br│ /                → gestao/web/dist (arquivos estáticos, rotas do React)          │
+                   │ /api/os/         → 127.0.0.1:3001  allianca-gestao-os     (Ordens de Serviço)    │
+                   │ /api/, /uploads/ → 127.0.0.1:3002  allianca-gestao-api    (login, estoque, …)    │
+                   └──────────────────────────────────────────────────────────────────────────────────┘
+                                          allianca-gestao-worker  (sincroniza Estoque ↔ OS)
+                                          PostgreSQL 127.0.0.1:5432 (bancos allianca e oficio_os)
 ```
 
-#### URL 2 — `DIRECT_URL` (conexão direta, para criar as tabelas)
-
-- Modo: **Session** ou **Direct connection**
-- Porta: **5432**
-- Copie a URL. Exemplo:
-
-```
-postgresql://postgres.[PROJECT_REF]:[SENHA]@aws-0-sa-east-1.pooler.supabase.com:5432/postgres
-```
-
-> **Importante:** substitua `[SENHA]` pela senha que você definiu ao criar o projeto.
-
-### 3. Criar as tabelas no banco (no seu computador)
-
-Abra o terminal na pasta `server` do projeto:
-
-```bash
-cd server
-```
-
-Crie o arquivo `.env` (copie do `.env.example`):
-
-```bash
-copy .env.example .env
-```
-
-Edite o `.env` e cole suas URLs do Supabase:
-
-```env
-DATABASE_URL="postgresql://postgres.xxxxx:SUA_SENHA@aws-0-sa-east-1.pooler.supabase.com:6543/postgres?pgbouncer=true"
-DIRECT_URL="postgresql://postgres.xxxxx:SUA_SENHA@aws-0-sa-east-1.pooler.supabase.com:5432/postgres"
-
-JWT_SECRET="uma-chave-secreta-longa-e-aleatoria-aqui"
-JWT_EXPIRES_IN="7d"
-APP_BASE_URL="http://localhost:5173"
-```
-
-Depois rode:
-
-```bash
-npm install
-npx prisma db push
-npm run prisma:seed
-```
-
-Se tudo der certo, você verá no terminal:
-- `🌱 Iniciando seed do banco de dados...`
-- `👤 Admin criado: admin@oficio.com`
-
-### 4. Confirmar no Supabase
-
-1. No painel do Supabase, vá em **Table Editor**
-2. Você deve ver as tabelas: `companies`, `users`, `service_orders`, etc.
-3. Na tabela `users`, deve existir o admin `admin@oficio.com`
-
----
-
-## Parte 2 — Deploy do Backend na Vercel
-
-### 1. Subir o código no GitHub
-
-Se ainda não fez commit/push:
-
-```bash
-git add .
-git commit -m "Preparar deploy Vercel + Supabase"
-git push
-```
-
-### 2. Criar projeto na Vercel (API)
-
-1. Acesse [vercel.com](https://vercel.com) → **Add New** → **Project**
-2. Importe o repositório do GitHub
-3. Configure:
-   - **Project Name:** `oficio-os-api` (ou o nome que preferir)
-   - **Root Directory:** `server` ← **muito importante**
-   - **Framework Preset:** Other
-4. Em **Environment Variables**, adicione:
-
-| Variável | Valor |
+| Arquivo | Para quê |
 |---|---|
-| `DATABASE_URL` | URL do pooler (porta 6543) do Supabase |
-| `DIRECT_URL` | URL direta (porta 5432) do Supabase |
-| `JWT_SECRET` | Mesma chave que usou no `.env` local |
-| `JWT_EXPIRES_IN` | `7d` |
-| `APP_BASE_URL` | Deixe em branco por agora (atualiza depois) |
-| `NODE_ENV` | `production` |
+| `deploy/nginx/allianca.conf` | upstreams, mapa de WebSocket, limite de tentativas de login |
+| `deploy/nginx/sites/*.conf` | um bloco por domínio: redirecionamento HTTP→HTTPS, `www`→domínio, rotas |
+| `deploy/nginx/snippets/*.conf` | TLS, cabeçalhos de segurança (HSTS, CSP, X-Frame-Options…), repasse ao Node |
+| `deploy/systemd/*.service` | um serviço por processo, com reinício automático e isolamento |
+| `deploy/systemd/allianca.target` | agrupa os serviços: `systemctl restart allianca.target` |
+| `deploy/env/*.env.example` | modelos de `/etc/allianca/*.env` (o da API de OS é `gestao/api-os/.env.example`) |
+| `deploy/scripts/install.sh` | preparação inicial do servidor (uma vez) |
+| `deploy/scripts/deploy.sh` | build, migrations e reinício: tudo, só o site ou só a gestão |
 
-5. Clique em **Deploy**
-6. Quando terminar, copie a URL do projeto (ex: `https://oficio-os-api.vercel.app`)
-7. Teste no navegador: `https://oficio-os-api.vercel.app/api/health`
-   - Deve retornar: `{"status":"online",...}`
+## 1. DNS
 
----
-
-## Parte 3 — Deploy do Frontend na Vercel
-
-### 1. Criar segundo projeto na Vercel
-
-1. **Add New** → **Project** (mesmo repositório GitHub)
-2. Configure:
-   - **Project Name:** `oficio-os` (ou o nome que preferir)
-   - **Root Directory:** `client` ← **muito importante**
-   - **Framework Preset:** Vite (detecta automaticamente)
-3. Em **Environment Variables**, adicione:
-
-| Variável | Valor |
-|---|---|
-| `VITE_API_URL` | `https://oficio-os-api.vercel.app/api` (URL do backend + `/api`) |
-
-4. Clique em **Deploy**
-5. Copie a URL do frontend (ex: `https://oficio-os.vercel.app`)
-
-### 2. Atualizar `APP_BASE_URL` no backend
-
-Volte no projeto **backend** na Vercel:
-1. **Settings** → **Environment Variables**
-2. Edite `APP_BASE_URL` para a URL do frontend:
-   ```
-   https://oficio-os.vercel.app
-   ```
-3. Vá em **Deployments** → clique nos **...** do último deploy → **Redeploy**
-
-Isso garante que os links de WhatsApp/assinatura apontem para o domínio correto.
-
----
-
-## Parte 4 — Testar em produção
-
-1. Acesse a URL do frontend
-2. Faça login:
-   - **Admin:** `admin@oficio.com` / `admin123`
-   - **Costureira:** `maria@costura.com` / `costura123`
-3. Crie uma OS e teste o fluxo completo
-
----
-
-## Resumo das URLs
-
-| Serviço | Onde | Exemplo |
-|---|---|---|
-| Frontend | Vercel (pasta `client`) | `https://oficio-os.vercel.app` |
-| Backend | Vercel (pasta `server`) | `https://oficio-os-api.vercel.app` |
-| Banco | Supabase | Painel em supabase.com |
-| Health check | Backend + `/api/health` | `https://oficio-os-api.vercel.app/api/health` |
-
----
-
-## Problemas comuns
-
-### Erro de conexão com o banco na Vercel
-- Confirme que `DATABASE_URL` usa a porta **6543** com `?pgbouncer=true`
-- Confirme que `DIRECT_URL` usa a porta **5432**
-
-### Login não funciona em produção
-- Rode o seed: `npm run prisma:seed` (com `.env` apontando para o Supabase)
-- Confirme que `VITE_API_URL` no frontend termina com `/api`
-
-### Links de WhatsApp/assinatura errados
-- Atualize `APP_BASE_URL` no backend com a URL real do frontend
-- Faça redeploy do backend
-
-### Tabelas não existem
-- Rode localmente: `cd server && npx prisma db push`
-
----
-
-## Desenvolvimento local (com Supabase)
+Aponte `dominio.com.br`, `www.dominio.com.br` e `app.dominio.com.br` (registros A/AAAA) para o IP do servidor. Libere no firewall só as portas 22, 80 e 443:
 
 ```bash
-# Terminal 1 — API
-cd server
-npm run dev
-
-# Terminal 2 — Frontend
-cd client
-npm run dev
+sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw enable
 ```
 
-O frontend local usa proxy (`/api` → `localhost:3001`) automaticamente.
-Para testar com Supabase localmente, configure o `.env` na pasta `server`.
+## 2. Instalação (uma vez)
+
+```bash
+sudo git clone <repositório> /opt/allianca/current
+cd /opt/allianca/current
+sudo DOMAIN=dominio.com.br EMAIL=ti@dominio.com.br bash deploy/scripts/install.sh
+```
+
+O script instala Node 22, Nginx, PostgreSQL e certbot; cria o usuário de serviço `allianca`, os bancos, os arquivos de ambiente em `/etc/allianca/` (com senhas e chaves aleatórias), a configuração do Nginx com o seu domínio, os certificados HTTPS e os serviços systemd habilitados para iniciar com o servidor. Pode ser executado de novo: não sobrescreve arquivos de ambiente nem dados.
+
+Antes da primeira publicação, complete os ambientes:
+
+- `/etc/allianca/gestao-api.env`: `SEED_ADMIN_EMAIL`, `SEED_ADMIN_NAME`, `SEED_ADMIN_PASSWORD` (primeiro administrador; a troca de senha é obrigatória no primeiro acesso).
+- `/etc/allianca/gestao-os.env`: `SEED_COMPANY_NAME` e `SEED_ADMIN_*` no primeiro deploy; depois `INTEGRATION_COMPANY_ID`, `SSO_COMPANY_ID` (o `companies.id` criado) e `INTEGRATION_USER_EMAIL`.
+
+## 3. Publicação
+
+```bash
+sudo bash /opt/allianca/current/deploy/scripts/deploy.sh          # os dois sistemas
+sudo bash /opt/allianca/current/deploy/scripts/deploy.sh site     # só o site
+sudo bash /opt/allianca/current/deploy/scripts/deploy.sh gestao   # só o Sistema de Gestão
+```
+
+Cada execução atualiza o código (`git pull`), instala dependências, gera os builds, aplica as migrations (`prisma migrate deploy` na plataforma, `prisma db push` nas OS), roda os seeds (só criam o que falta), reinicia os serviços do sistema publicado, valida e recarrega o Nginx e testa os `health` internos. Publicar o site não reinicia a gestão e vice-versa.
+
+## Operação
+
+```bash
+systemctl status 'allianca-*'                 # situação dos serviços
+journalctl -u allianca-gestao-api -f          # logs (troque o nome do serviço)
+sudo systemctl restart allianca.target        # reinicia tudo
+sudo nginx -t && sudo systemctl reload nginx  # após mudar a configuração do Nginx
+sudo certbot renew --dry-run                  # testa a renovação dos certificados
+```
+
+- **Reinício do servidor:** Nginx, PostgreSQL e os quatro serviços estão habilitados (`systemctl enable`) e sobem sozinhos; se um processo cair, o systemd o reinicia em 3 segundos.
+- **Certificados:** o timer do certbot renova automaticamente e o gancho em `/etc/letsencrypt/renewal-hooks/deploy/` recarrega o Nginx.
+- **Backup:** bancos `allianca` e `oficio_os` (`pg_dump`) e a pasta de fotos `/var/lib/allianca/uploads`.
+- **Segurança:** as portas 3001, 3002, 4000 e 5432 ficam só em `127.0.0.1`. Cookies de sessão `__Host-` com `Secure`, `HttpOnly` e `SameSite=Strict`; CSRF por origem; limites de tentativa de login no Nginx e nas APIs; CSP no site e na gestão.
+- **WebSocket:** o repasse já trata `Upgrade`/`Connection`, para quando algum módulo precisar.
+
+## Verificação rápida após publicar
+
+| Teste | Esperado |
+|---|---|
+| `curl -I http://dominio.com.br` | `301` para `https://dominio.com.br/` |
+| `https://dominio.com.br/produtos` | catálogo com produtos da gestão |
+| `https://app.dominio.com.br/estoque` | tela de login; após entrar, painel do estoque |
+| `https://app.dominio.com.br/ordens-servico` | mesma sessão, sem novo login |
+| `curl https://app.dominio.com.br/api/os/health` | `{"status":"ok",…}` |
+| `curl https://dominio.com.br/api/auth/me` | `404` (rotas internas não passam pelo domínio do site) |

@@ -1,0 +1,32 @@
+[Unit]
+Description=Site institucional :4000
+After=network-online.target
+Wants=network-online.target
+PartOf=allianca.target
+
+[Service]
+Type=simple
+User=allianca
+Group=allianca
+WorkingDirectory=/opt/allianca/current/site
+EnvironmentFile=/etc/allianca/site.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node server.mjs
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+KillSignal=SIGTERM
+# Isolamento: o processo só escreve onde precisa
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/var/lib/allianca
+
+[Install]
+WantedBy=multi-user.target allianca.target

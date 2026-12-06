@@ -1,0 +1,8 @@
+node_modules
+dist
+.devdb
+.env
+uploads
+.test-uploads
+test
+*.log

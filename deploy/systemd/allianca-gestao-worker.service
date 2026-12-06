@@ -1,0 +1,32 @@
+[Unit]
+Description=Sistema de Gestão — sincronização Estoque ↔ Ordens de Serviço
+After=network-online.target postgresql.service allianca-gestao-api.service allianca-gestao-os.service
+Wants=network-online.target postgresql.service allianca-gestao-api.service allianca-gestao-os.service
+PartOf=allianca.target
+
+[Service]
+Type=simple
+User=allianca
+Group=allianca
+WorkingDirectory=/opt/allianca/current/gestao/api
+EnvironmentFile=/etc/allianca/gestao-api.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node dist/src/worker.js
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+KillSignal=SIGTERM
+# Isolamento: o processo só escreve onde precisa
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/var/lib/allianca
+
+[Install]
+WantedBy=multi-user.target allianca.target
