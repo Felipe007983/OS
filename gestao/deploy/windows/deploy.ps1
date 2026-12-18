@@ -46,7 +46,8 @@ try {
   $osEnv = Join-Path $OsDir '.env'
   if (-not (Get-EnvValue $osEnv 'SSO_COMPANY_ID')) {
     $url = (Get-EnvValue $osEnv 'DATABASE_URL') -replace '\?.*$', ''   # o psql não aceita connection_limit
-    $companyId = (& (Find-Psql) $url -tAc 'SELECT id FROM companies ORDER BY name LIMIT 1' | Out-String).Trim()
+    # No Windows o psql não aceita opções depois do banco: tudo como opção, e -w para nunca pedir senha
+    $companyId = (& (Find-Psql) -w -X -tA -d $url -c 'SELECT id FROM companies ORDER BY name LIMIT 1' | Out-String).Trim()
     if ($companyId) {
       Set-EnvValue $osEnv 'SSO_COMPANY_ID' $companyId
       Set-EnvValue $osEnv 'INTEGRATION_COMPANY_ID' $companyId
