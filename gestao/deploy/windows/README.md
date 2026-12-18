@@ -50,6 +50,17 @@ O script:
 No fim aparece a **senha temporária** do administrador (`-AdminEmail`); a troca é obrigatória no primeiro acesso.
 Se o PostgreSQL já estiver instalado, informe também `-PgSuperPassword <senha do usuário postgres>`.
 
+## Acesso só pela rede interna
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\allianca\app\gestao\deploy\windows\set-address.ps1
+```
+
+Troca o endereço para o IP do servidor na rede (ex.: `https://192.168.0.10`), com certificado HTTPS do
+próprio Caddy: não precisa abrir portas no roteador. Nos outros computadores, instale
+`C:\allianca\certificado-gestao.crt` em "Autoridades de Certificação Raiz Confiáveis" para o navegador não
+avisar. Para voltar ao acesso pela internet: `set-address.ps1 -Address alliancasafety.ddns.net`.
+
 ## Atualizar
 
 ```powershell
