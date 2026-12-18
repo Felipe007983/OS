@@ -6,7 +6,8 @@
 
   Atualiza o código (git pull, se a pasta for um clone), instala dependências, gera os builds, aplica as
   migrations e os seeds (só criam o que falta), reinicia os serviços e testa os health internos.
-  Os serviços ficam parados durante o build: no Windows os arquivos em uso não podem ser trocados.
+  As APIs ficam paradas durante o build: no Windows os arquivos em uso não podem ser trocados.
+  Os processos rodam no PM2 (ecosystem.config.cjs) e são salvos para voltar quando o servidor reiniciar.
 #>
 param([switch]$NoPull)
 
@@ -22,10 +23,8 @@ if (-not $NoPull -and (Test-Path (Join-Path $Repo '.git')) -and (Get-Command git
   Invoke-Native git @('-C', $Repo, 'pull', '--ff-only')
 }
 
-Write-Step 'Parando os serviços'
-foreach ($s in $NodeServices) {
-  if (Get-Service $s -ErrorAction SilentlyContinue) { Stop-Service $s -Force }
-}
+Write-Step 'Parando as APIs (PM2)'
+Invoke-Pm2 (@('stop') + $NodeApps) -IgnoreErrors
 
 Push-Location
 try {
@@ -46,7 +45,7 @@ try {
   # Login único e integração: a empresa criada pelo seed das OS
   $osEnv = Join-Path $OsDir '.env'
   if (-not (Get-EnvValue $osEnv 'SSO_COMPANY_ID')) {
-    $url = Get-EnvValue $osEnv 'DATABASE_URL'
+    $url = (Get-EnvValue $osEnv 'DATABASE_URL') -replace '\?.*$', ''   # o psql não aceita connection_limit
     $companyId = (& (Find-Psql) $url -tAc 'SELECT id FROM companies ORDER BY name LIMIT 1' | Out-String).Trim()
     if ($companyId) {
       Set-EnvValue $osEnv 'SSO_COMPANY_ID' $companyId
@@ -64,15 +63,15 @@ try {
   Pop-Location
 }
 
-Write-Step 'Iniciando os serviços'
-foreach ($s in $AllServices) {
-  if (-not (Get-Service $s -ErrorAction SilentlyContinue)) { Write-Warning "Serviço $s não existe: rode o install.ps1"; continue }
-  if ($s -eq 'allianca-caddy') { Restart-Service $s -Force -ErrorAction Continue } else { Start-Service $s }
-}
+Write-Step 'Iniciando os processos (PM2)'
+if (-not (Test-Path $Pm2Cmd)) { throw 'PM2 não encontrado: rode o install.ps1' }
+# cria os que faltam e reinicia os demais com código e variáveis novos; save guarda para o próximo boot
+Invoke-Pm2 @('startOrRestart', $Ecosystem, '--update-env')
+Invoke-Pm2 @('save')
 
 Write-Step 'Verificação'
 Start-Sleep -Seconds 5
 $ok = (Test-Health 'http://127.0.0.1:3002/api/health') -and (Test-Health 'http://127.0.0.1:3001/api/health')
-Get-Service $AllServices -ErrorAction SilentlyContinue | Format-Table Name, Status, StartType -AutoSize
-if (-not $ok) { Write-Warning "Algum serviço não respondeu. Veja os logs em $(Join-Path $DataDir 'logs')"; exit 1 }
+& $Pm2Cmd list
+if (-not $ok) { Write-Warning "Alguma API não respondeu. Veja: pm2 logs  (ou os arquivos em $(Join-Path $DataDir 'logs'))"; exit 1 }
 Write-Host "Publicado: $($cfg.appUrl)" -ForegroundColor Green

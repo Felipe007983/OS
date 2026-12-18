@@ -6,8 +6,8 @@
     powershell -ExecutionPolicy Bypass -File gestao\deploy\windows\install.ps1 `
       -Email ti@empresa.com.br -AdminEmail rodrigo@empresa.com.br
 
-  Instala Node.js 22, PostgreSQL 16, Caddy (HTTPS automático) e WinSW (serviços do Windows); cria os
-  bancos, os arquivos .env com senhas aleatórias e os serviços que sobem sozinhos com o servidor; libera
+  Instala Node.js 22, PostgreSQL 16 (só o servidor, com pouca memória), Caddy (HTTPS automático) e PM2;
+  cria os bancos, os arquivos .env com senhas aleatórias e a tarefa que sobe o PM2 com o servidor; libera
   as portas 80 e 443 no firewall e faz a primeira publicação (deploy.ps1).
   Pode ser executado de novo: não sobrescreve .env nem dados.
 
@@ -33,7 +33,6 @@ param(
   [string]$PgSuperPassword = '',
   [string]$NodeMajor = '22',
   [string]$PostgresInstallerUrl = 'https://get.enterprisedb.com/postgresql/postgresql-16.6-1-windows-x64.exe',
-  [string]$WinswUrl = 'https://github.com/winsw/winsw/releases/download/v2.12.0/WinSW-x64.exe',
   [string]$CaddyUrl = 'https://caddyserver.com/api/download?os=windows&arch=amd64'
 )
 
@@ -99,8 +98,11 @@ function Invoke-Sql([string]$Sql, [string]$Db = 'postgres') {
   if ($LASTEXITCODE -ne 0) { throw "Erro no PostgreSQL: $Sql" }
   $out
 }
-# Só aceita conexões da própria máquina
-Invoke-Sql "ALTER SYSTEM SET listen_addresses = 'localhost'" | Out-Null
+# Só aceita conexões da própria máquina; memória e conexões reduzidas (servidor pequeno, poucos usuários)
+foreach ($setting in "listen_addresses = 'localhost'", "shared_buffers = '64MB'", "max_connections = 40",
+    "work_mem = '4MB'", "maintenance_work_mem = '32MB'", "effective_cache_size = '256MB'") {
+  Invoke-Sql "ALTER SYSTEM SET $setting" | Out-Null
+}
 
 $dbPassFile = Join-Path $DataDir 'db-password.txt'
 if (-not (Test-Path $dbPassFile)) { Set-Content $dbPassFile (New-Secret 24) -Encoding ASCII; Protect-File $dbPassFile }
@@ -131,7 +133,7 @@ if (-not (Test-Path $apiEnv)) {
 # API da plataforma (login, estoque, comercial, administração). Criado por install.ps1
 PORT=3002
 HOST=127.0.0.1
-DATABASE_URL=postgresql://allianca:$DbPass@127.0.0.1:5432/allianca
+DATABASE_URL=postgresql://allianca:$DbPass@127.0.0.1:5432/allianca?connection_limit=5
 # Endereço do Sistema de Gestão (CORS, CSRF e cookie de sessão)
 APP_ORIGIN=$AppUrl
 # Site institucional (outro servidor): liberado só nas rotas públicas /api/public e nas fotos
@@ -159,7 +161,7 @@ OFICIO_SYNC_INTERVAL_SEC=120
 if (-not (Test-Path $osEnv)) {
   [IO.File]::WriteAllText($osEnv, @"
 # API de Ordens de Serviço. Criado por install.ps1
-DATABASE_URL="postgresql://allianca:$DbPass@127.0.0.1:5432/oficio_os"
+DATABASE_URL="postgresql://allianca:$DbPass@127.0.0.1:5432/oficio_os?connection_limit=5"
 DIRECT_URL="postgresql://allianca:$DbPass@127.0.0.1:5432/oficio_os"
 JWT_SECRET="$(New-Secret 32)"
 JWT_EXPIRES_IN="7d"
@@ -191,63 +193,40 @@ SEED_ADMIN_PASSWORD=$(New-Secret 16)
 @{ domain = $Domain; appUrl = $AppUrl; siteUrl = $SiteUrl; email = $Email; pgService = $PgServiceName } |
   ConvertTo-Json | Set-Content $ConfigFile -Encoding UTF8
 
-# ---------------------------------------------------------------- Caddy e WinSW
-Write-Step 'Caddy (HTTPS) e WinSW (serviços)'
+# ---------------------------------------------------------------- Caddy
+Write-Step 'Caddy (HTTPS)'
 $caddyExe = Join-Path $Bin 'caddy.exe'
 if (-not (Test-Path $caddyExe)) { Invoke-WebRequest $CaddyUrl -OutFile $caddyExe -UseBasicParsing }
 Write-Host "  $(& $caddyExe version)"
-$winsw = Join-Path $Downloads 'WinSW-x64.exe'
-if (-not (Test-Path $winsw)) { Invoke-WebRequest $WinswUrl -OutFile $winsw -UseBasicParsing }
 
-# ---------------------------------------------------------------- serviços
-Write-Step 'Serviços do Windows (iniciam com o servidor e reiniciam se caírem)'
-$svcDir = Join-Path $DataDir 'services'
-New-Item -ItemType Directory -Force -Path $svcDir | Out-Null
-$x = [Security.SecurityElement]
-
-function Register-AppService {
-  param([string]$Id, [string]$Title, [string]$Exe, [string]$Arguments, [string]$WorkDir, [hashtable]$Env = @{}, [string[]]$Depends = @())
-  $envXml = ($Env.GetEnumerator() | ForEach-Object { "  <env name=`"$($_.Key)`" value=`"$($x::Escape($_.Value))`"/>" }) -join "`r`n"
-  $depXml = ($Depends | ForEach-Object { "  <depend>$_</depend>" }) -join "`r`n"
-  $xml = @"
-<service>
-  <id>$Id</id>
-  <name>$($x::Escape($Title))</name>
-  <description>Alliança Safety - Sistema de Gestão</description>
-  <executable>$($x::Escape($Exe))</executable>
-  <arguments>$($x::Escape($Arguments))</arguments>
-  <workingdirectory>$($x::Escape($WorkDir))</workingdirectory>
-  <startmode>Automatic</startmode>
-  <delayedAutoStart>true</delayedAutoStart>
-$depXml
-$envXml
-  <onfailure action="restart" delay="5 sec"/>
-  <resetfailure>1 hour</resetfailure>
-  <stoptimeout>15 sec</stoptimeout>
-  <logpath>$($x::Escape($Logs))</logpath>
-  <log mode="roll-by-size"><sizeThreshold>10240</sizeThreshold><keepFiles>8</keepFiles></log>
-</service>
-"@
-  $wrapper = Join-Path $svcDir "$Id.exe"
-  Copy-Item $winsw $wrapper -Force
-  [IO.File]::WriteAllText((Join-Path $svcDir "$Id.xml"), $xml, $utf8)
-  if (-not (Get-Service $Id -ErrorAction SilentlyContinue)) {
-    Invoke-Native $wrapper @('install')
-    Write-Host "  instalado: $Id"
-  } else { Write-Host "  atualizado: $Id" }
+# ---------------------------------------------------------------- PM2
+Write-Step 'PM2 (mantém as APIs e o Caddy rodando)'
+# PM2_HOME fixo para todos os usuários: o administrador e a tarefa de inicialização veem os mesmos processos
+[Environment]::SetEnvironmentVariable('PM2_HOME', $env:PM2_HOME, 'Machine')
+$machinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
+if ($machinePath -notlike "*$Pm2Prefix*") { [Environment]::SetEnvironmentVariable('Path', "$machinePath;$Pm2Prefix", 'Machine') }
+Update-SessionPath
+if (-not (Test-Path $Pm2Cmd)) {
+  Invoke-Native npm @('install', '-g', '--prefix', $Pm2Prefix, '--no-audit', '--no-fund', 'pm2')
+}
+# Sem os atalhos .ps1: com a política de scripts padrão do Windows, "pm2" no PowerShell cai neles e falha
+Remove-Item (Join-Path $Pm2Prefix '*.ps1') -ErrorAction SilentlyContinue
+Write-Host "  pm2 $(& $Pm2Cmd -v)"
+# Logs com rotação (10 MB, 7 arquivos)
+if (-not (Test-Path (Join-Path $env:PM2_HOME 'modules\pm2-logrotate'))) {
+  Invoke-Pm2 @('install', 'pm2-logrotate')
+  Invoke-Pm2 @('set', 'pm2-logrotate:max_size', '10M')
+  Invoke-Pm2 @('set', 'pm2-logrotate:retain', '7')
 }
 
-$prod = @{ NODE_ENV = 'production' }
-Register-AppService 'allianca-gestao-api' 'Alliança - API da plataforma' $NodeExe 'dist/src/server.js' $ApiDir $prod @($PgServiceName)
-Register-AppService 'allianca-gestao-os' 'Alliança - API de Ordens de Serviço' $NodeExe 'dist/server.js' $OsDir $prod @($PgServiceName)
-Register-AppService 'allianca-gestao-worker' 'Alliança - Sincronização Estoque/OS' $NodeExe 'dist/src/worker.js' $ApiDir $prod @($PgServiceName)
-Register-AppService 'allianca-caddy' 'Alliança - Caddy (HTTPS)' $caddyExe "run --config `"$(Join-Path $PSScriptRoot 'Caddyfile')`" --adapter caddyfile" $DataDir @{
-  APP_DOMAIN = $Domain
-  ACME_EMAIL = $Email
-  GESTAO_WEB_DIST = (Join-Path $WebDir 'dist') -replace '\\', '/'
-  XDG_DATA_HOME = (Join-Path $DataDir 'caddy')
-  XDG_CONFIG_HOME = (Join-Path $DataDir 'caddy')
-}
+# Ao ligar o servidor, o PM2 (como SYSTEM) restaura os processos salvos com "pm2 save"
+$action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument "/c `"$Pm2Cmd`" resurrect"
+$trigger = New-ScheduledTaskTrigger -AtStartup
+$trigger.Delay = 'PT30S'   # dá tempo do PostgreSQL subir
+$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero)
+$principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+Register-ScheduledTask -TaskName $StartupTask -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
+Write-Host "  tarefa de inicialização: $StartupTask"
 
 # ---------------------------------------------------------------- firewall
 Write-Step 'Firewall: portas 80 e 443'
@@ -270,6 +249,7 @@ Write-Host @"
 Pronto. Sistema de Gestão em $AppUrl
   - No roteador, encaminhe as portas 80 e 443 (TCP) para este servidor; o certificado HTTPS é emitido sozinho.
   - Entre com $AdminEmail e a senha temporária mostrada acima (troca obrigatória no primeiro acesso).
+  - Processos: pm2 list   |   logs: pm2 logs gestao-api   (abra um PowerShell novo para o comando pm2)
   - Atualizações: powershell -ExecutionPolicy Bypass -File gestao\deploy\windows\deploy.ps1
   - Logs: $Logs   Senhas e .env: $DataDir, gestao\api\.env, gestao\api-os\.env
 "@ -ForegroundColor Green

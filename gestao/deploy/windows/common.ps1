@@ -9,9 +9,9 @@ $ApiDir  = Join-Path $Gestao 'api'
 $OsDir   = Join-Path $Gestao 'api-os'
 $WebDir  = Join-Path $Gestao 'web'
 
-# Serviços do Windows criados pelo install.ps1 (nesta ordem de partida)
-$NodeServices = @('allianca-gestao-api', 'allianca-gestao-os', 'allianca-gestao-worker')
-$AllServices  = $NodeServices + 'allianca-caddy'
+# Processos no PM2 (ver ecosystem.config.cjs)
+$Ecosystem  = Join-Path $PSScriptRoot 'ecosystem.config.cjs'
+$NodeApps   = @('gestao-api', 'gestao-os', 'gestao-worker')
 
 function Write-Step([string]$Text) { Write-Host "`n==> $Text" -ForegroundColor Cyan }
 
@@ -44,6 +44,20 @@ function New-Secret([int]$Bytes = 32) {
 # Arquivo de configuração da instalação (domínio, e-mails, caminhos)
 $DataDir    = if ($env:ALLIANCA_DATA) { $env:ALLIANCA_DATA } else { 'C:\allianca' }
 $ConfigFile = Join-Path $DataDir 'config.json'
+
+# PM2 instalado numa pasta fixa (não no perfil do usuário), para a tarefa de inicialização achá-lo
+$Pm2Prefix = Join-Path $DataDir 'pm2-bin'
+$Pm2Cmd    = Join-Path $Pm2Prefix 'pm2.cmd'
+$env:PM2_HOME = Join-Path $DataDir 'pm2'
+$StartupTask = 'Allianca PM2'
+
+function Invoke-Pm2 {
+  param([string[]]$Arguments, [switch]$IgnoreErrors)
+  if ($IgnoreErrors) {
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try { & $Pm2Cmd @Arguments 2>&1 | Out-Null } finally { $ErrorActionPreference = $prev }
+  } else { Invoke-Native $Pm2Cmd $Arguments }
+}
 
 function Get-InstallConfig {
   if (-not (Test-Path $ConfigFile)) { throw "Não encontrei $ConfigFile. Rode o install.ps1 primeiro." }

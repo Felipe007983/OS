@@ -3,16 +3,19 @@
 Estoque + Ordens de Serviço em `https://alliancasafety.ddns.net`, num servidor Windows (10/11 ou Server 2019+).
 
 ```
- Internet :80/:443 ──► roteador ──► Caddy (serviço allianca-caddy, HTTPS automático Let's Encrypt)
+ Internet :80/:443 ──► roteador ──► Caddy (PM2 "caddy", HTTPS automático Let's Encrypt)
                                      │ /            → gestao\web\dist (front-end)
-                                     │ /api/os/*    → 127.0.0.1:3001  allianca-gestao-os      (Ordens de Serviço)
-                                     │ /api/*       → 127.0.0.1:3002  allianca-gestao-api     (login, estoque, …)
+                                     │ /api/os/*    → 127.0.0.1:3001  PM2 "gestao-os"     (Ordens de Serviço)
+                                     │ /api/*       → 127.0.0.1:3002  PM2 "gestao-api"    (login, estoque, …)
                                      │ /uploads/*   → 127.0.0.1:3002  (fotos, também usadas pelo site)
-                                     └ allianca-gestao-worker (sincroniza Estoque ↔ OS)
+                                     └ PM2 "gestao-worker" (sincroniza Estoque ↔ OS)
                                        PostgreSQL 16 em localhost:5432 (bancos allianca e oficio_os)
 ```
 
-Tudo roda como serviço do Windows (WinSW): sobe sozinho quando o servidor reinicia e volta em 5 s se cair.
+As APIs e o Caddy rodam no **PM2** ([ecosystem.config.cjs](./ecosystem.config.cjs)): voltam em 5 s se caírem
+e reiniciam se passarem de 300 MB de memória. A tarefa agendada "Allianca PM2" restaura tudo quando o
+servidor liga. O PostgreSQL é instalado só como servidor (sem pgAdmin nem Stack Builder) e configurado
+para pouca memória (64 MB de cache, até 40 conexões, 5 por API).
 
 ## Antes de começar
 
@@ -38,10 +41,10 @@ powershell -ExecutionPolicy Bypass -File gestao\deploy\windows\install.ps1 -Emai
 
 O script:
 
-- instala Node.js 22 (instalador oficial, com conferência do SHA-256), PostgreSQL 16, Caddy e WinSW;
+- instala Node.js 22 (instalador oficial, com conferência do SHA-256), PostgreSQL 16, Caddy e PM2;
 - cria os bancos `allianca` e `oficio_os` (PostgreSQL só aceita conexões da própria máquina);
 - cria `gestao\api\.env` e `gestao\api-os\.env` com senhas e chaves aleatórias (só administradores leem);
-- registra os serviços `allianca-gestao-api`, `allianca-gestao-os`, `allianca-gestao-worker` e `allianca-caddy`;
+- coloca as APIs e o Caddy no PM2 (com rotação de logs) e cria a tarefa que os sobe quando o servidor liga;
 - libera 80/443 no firewall do Windows e faz a primeira publicação.
 
 No fim aparece a **senha temporária** do administrador (`-AdminEmail`); a troca é obrigatória no primeiro acesso.
@@ -54,20 +57,22 @@ powershell -ExecutionPolicy Bypass -File C:\allianca\app\gestao\deploy\windows\d
 ```
 
 `git pull`, dependências, builds, migrations, seeds (só criam o que falta), reinício e teste dos `health`.
-Os serviços Node ficam parados durante o build (no Windows não dá para trocar arquivos em uso).
+As APIs ficam paradas durante o build (no Windows não dá para trocar arquivos em uso).
 
 ## Operação
 
 ```powershell
-Get-Service allianca-*                       # situação dos serviços
-Restart-Service allianca-gestao-api          # reinicia um serviço
-Get-Content C:\allianca\logs\allianca-gestao-api.out.log -Tail 50 -Wait   # logs
+pm2 list                     # situação dos processos, memória e CPU
+pm2 logs gestao-api          # logs ao vivo (gestao-os, gestao-worker, caddy)
+pm2 restart gestao-api       # reinicia um processo
+pm2 monit                    # painel no terminal
 ```
 
 | Pasta | Conteúdo |
 |---|---|
 | `C:\allianca\uploads` | fotos de produtos enviadas pelo painel |
-| `C:\allianca\logs` | logs dos serviços (rotação a cada 10 MB) |
+| `C:\allianca\logs` | logs dos processos (rotação a cada 10 MB, 7 arquivos) |
+| `C:\allianca\pm2` | estado do PM2 (`pm2 save` grava a lista de processos aqui) |
 | `C:\allianca\caddy` | certificados HTTPS (renovação automática) |
 | `C:\allianca\*.txt`, `gestao\api\.env`, `gestao\api-os\.env` | senhas do banco e chaves |
 
@@ -76,8 +81,8 @@ Get-Content C:\allianca\logs\allianca-gestao-api.out.log -Tail 50 -Wait   # logs
 ## Site institucional
 
 O site roda em outro servidor e acessa daqui só as rotas públicas (`/api/public`, `/uploads`).
-Informe o endereço dele em `SITE_ORIGIN` no `gestao\api\.env` (ou `-SiteUrl` na instalação) e reinicie
-`allianca-gestao-api`. No build do site, `VITE_API_URL=https://alliancasafety.ddns.net`.
+Informe o endereço dele em `SITE_ORIGIN` no `gestao\api\.env` (ou `-SiteUrl` na instalação) e rode
+`pm2 restart gestao-api`. No build do site, `VITE_API_URL=https://alliancasafety.ddns.net`.
 
 ## Verificação
 
