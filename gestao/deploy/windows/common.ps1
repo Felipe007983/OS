@@ -35,6 +35,15 @@ function Invoke-Native {
   if ($LASTEXITCODE -ne 0) { throw "Falhou ($LASTEXITCODE): $File $($Arguments -join ' ')" }
 }
 
+# Instaladores com janela (MSI, PostgreSQL) não bloqueiam o PowerShell com "&": espera o fim de verdade
+function Invoke-Installer {
+  param([Parameter(Mandatory)][string]$File, [string[]]$Arguments = @())
+  $quoted = $Arguments | ForEach-Object { if ($_ -match '\s') { "`"$_`"" } else { $_ } }
+  $p = Start-Process -FilePath $File -ArgumentList $quoted -Wait -PassThru
+  # 3010 = instalado, reinício recomendado
+  if ($p.ExitCode -notin 0, 3010) { throw "Instalador falhou (código $($p.ExitCode)): $File" }
+}
+
 function New-Secret([int]$Bytes = 32) {
   $buf = New-Object byte[] $Bytes
   [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($buf)

@@ -62,8 +62,10 @@ if (-not $nodeOk) {
   $msi = Join-Path $Downloads $file
   Invoke-WebRequest "$base/$file" -OutFile $msi -UseBasicParsing
   if ((Get-FileHash $msi -Algorithm SHA256).Hash -ne $hash.ToUpper()) { throw "Checksum inválido: $file" }
-  Invoke-Native msiexec.exe @('/i', $msi, '/qn', '/norestart')
+  Write-Host '  instalando...'
+  Invoke-Installer msiexec.exe @('/i', $msi, '/qn', '/norestart')
   Update-SessionPath
+  if (-not (Get-Command node -ErrorAction SilentlyContinue)) { $env:Path += ';C:\Program Files\nodejs' }
 }
 Write-Host "  node $(node -v)"
 $NodeExe = (Get-Command node).Source
@@ -77,7 +79,7 @@ if (-not $pgService) {
   $exe = Join-Path $Downloads 'postgresql-installer.exe'
   Invoke-WebRequest $PostgresInstallerUrl -OutFile $exe -UseBasicParsing
   Write-Host '  instalando (alguns minutos)...'
-  Invoke-Native $exe @('--mode', 'unattended', '--unattendedmodeui', 'none', '--superpassword', $PgSuperPassword,
+  Invoke-Installer $exe @('--mode', 'unattended', '--unattendedmodeui', 'none', '--superpassword', $PgSuperPassword,
     '--serverport', '5432', '--disable-components', 'stackbuilder,pgAdmin')
   Set-Content -Path $superFile -Value $PgSuperPassword -Encoding ASCII
   Protect-File $superFile
