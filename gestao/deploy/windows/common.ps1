@@ -36,10 +36,29 @@ function Invoke-Native {
 }
 
 # Instaladores com janela (MSI, PostgreSQL) não bloqueiam o PowerShell com "&": espera o fim de verdade
+function Test-RdsHost {
+  try {
+    $ts = Get-CimInstance -Namespace root\cimv2\TerminalServices -ClassName Win32_TerminalServiceSetting -ErrorAction Stop
+    return ($ts.TerminalServerMode -eq 1)
+  } catch { return $false }
+}
+
 function Invoke-Installer {
   param([Parameter(Mandatory)][string]$File, [string[]]$Arguments = @())
+  # Outra instalação em andamento segura o Windows Installer e o nosso instalador fica esperando para sempre
+  if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Installer\InProgress') {
+    $busy = Get-Process msiexec -ErrorAction SilentlyContinue | Select-Object Id, StartTime | Out-String
+    throw "Há outra instalação do Windows Installer em andamento. Termine ou cancele essa instalação e rode de novo.`n$busy"
+  }
   $quoted = $Arguments | ForEach-Object { if ($_ -match '\s') { "`"$_`"" } else { $_ } }
-  $p = Start-Process -FilePath $File -ArgumentList $quoted -Wait -PassThru
+  # Servidor com Área de Trabalho Remota (RDS): instalar só no modo de instalação, senão o Windows Installer trava
+  $rds = Test-RdsHost
+  if ($rds) { & change.exe user /install | Out-Null }
+  try {
+    $p = Start-Process -FilePath $File -ArgumentList $quoted -Wait -PassThru
+  } finally {
+    if ($rds) { & change.exe user /execute | Out-Null }
+  }
   # 3010 = instalado, reinício recomendado
   if ($p.ExitCode -notin 0, 3010) { throw "Instalador falhou (código $($p.ExitCode)): $File" }
 }
