@@ -24,7 +24,11 @@ function Assert-Admin {
 
 function Update-SessionPath {
   $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+  $nodeDir = Join-Path $env:ProgramFiles 'nodejs'
+  if ((Test-Path $nodeDir) -and ($env:Path -notlike "*$nodeDir*")) { $env:Path += ";$nodeDir" }
 }
+# Um PowerShell aberto antes da instalação do Node não o enxerga: sempre recarrega o PATH
+Update-SessionPath
 
 # Executa um programa de linha de comando e para tudo se ele falhar
 function Invoke-Native {
