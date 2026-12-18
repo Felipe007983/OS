@@ -3,8 +3,8 @@
  *
  * Aplicação independente: serve o build do Vite (dist/) na própria porta (SITE_PORT, padrão 4000),
  * com rotas de página única, cache dos arquivos com hash e cabeçalhos de segurança.
- * O Nginx publica este processo em https://dominio.com.br e encaminha /api/public e /uploads
- * para a API da plataforma. Sem dependências: só Node 20+.
+ * O Sistema de Gestão roda em outro servidor: o catálogo, as fotos (/uploads) e os orçamentos vão
+ * direto para ele (API_ORIGIN, o mesmo endereço usado em VITE_API_URL no build). Sem dependências: só Node 20+.
  *
  *   npm run build && npm start
  */
@@ -16,6 +16,12 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'dist');
 const PORT = Number(process.env.SITE_PORT || process.env.PORT || 4000);
 const HOST = process.env.SITE_HOST || '127.0.0.1';
+// Endereço do Sistema de Gestão liberado na CSP (fetch do catálogo/orçamentos e fotos)
+const API_ORIGIN = (() => {
+  const raw = process.env.API_ORIGIN || process.env.VITE_API_URL || '';
+  try { return raw ? new URL(raw).origin : ''; } catch { return ''; }
+})();
+const withApi = (...sources) => [...sources, API_ORIGIN].filter(Boolean).join(' ');
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -40,11 +46,11 @@ const SECURITY_HEADERS = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Content-Security-Policy': [
     "default-src 'self'",
-    "img-src 'self' data: blob:",
+    `img-src ${withApi("'self'", 'data:', 'blob:')}`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "script-src 'self'",
-    "connect-src 'self'",
+    `connect-src ${withApi("'self'")}`,
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",

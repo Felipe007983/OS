@@ -16,10 +16,10 @@
     "types": ["vite/client"],
     "baseUrl": ".",
     "paths": {
-      "@product-art/*": ["../shared/product-art/*"],
+      "@product-art/*": ["./src/product-art/*"],
       "react": ["./node_modules/@types/react"],
       "react/*": ["./node_modules/@types/react/*"]
     }
   },
-  "include": ["src", "../shared/product-art"]
+  "include": ["src"]
 }

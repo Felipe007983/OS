@@ -1,5 +1,5 @@
 # Banco PostgreSQL para desenvolvimento local (alternativa ao banco embutido: cd gestao/api && npm run devdb).
-# Em produção os serviços rodam pelo systemd atrás do Nginx: ver DEPLOY.md.
+# Em produção a gestão roda no servidor Windows: ver gestao/deploy/windows/README.md.
 services:
   postgres:
     image: postgres:16-alpine
@@ -16,7 +16,7 @@ services:
     volumes:
       - allianca_pgdata:/var/lib/postgresql/data
       # cria também o banco das Ordens de Serviço
-      - ./deploy/dev/create-oficio-db.sql:/docker-entrypoint-initdb.d/10-oficio.sql:ro
+      - ./gestao/deploy/dev/create-oficio-db.sql:/docker-entrypoint-initdb.d/10-oficio.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d allianca"]
       interval: 5s

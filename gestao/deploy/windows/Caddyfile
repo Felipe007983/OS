@@ -1,0 +1,54 @@
+# Sistema de Gestão no Windows: o Caddy faz o papel do Nginx.
+# HTTPS automático (Let's Encrypt) para {$APP_DOMAIN}: o roteador precisa encaminhar as portas 80 e 443
+# para este servidor. Variáveis definidas pelo install.ps1 no serviço "allianca-caddy".
+#
+#   /            → gestao/web/dist (arquivos estáticos, rotas do React)
+#   /api/os/*    → 127.0.0.1:3001/api/*   API de Ordens de Serviço
+#   /api/*       → 127.0.0.1:3002          API da plataforma (login, estoque, …)
+#   /uploads/*   → 127.0.0.1:3002          fotos de produto (também usadas pelo site institucional)
+{
+	email {$ACME_EMAIL}
+}
+
+{$APP_DOMAIN} {
+	encode zstd gzip
+
+	# Uploads de fotos (a API limita a 8 MB)
+	request_body {
+		max_size 10MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+
+	handle_path /api/os/* {
+		rewrite * /api{path}
+		reverse_proxy 127.0.0.1:3001
+	}
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:3002
+	}
+
+	handle /uploads/* {
+		reverse_proxy 127.0.0.1:3002
+	}
+
+	handle {
+		root * {$GESTAO_WEB_DIST}
+		header X-Frame-Options "DENY"
+		header Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@pages not path /assets/*
+		header @pages Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

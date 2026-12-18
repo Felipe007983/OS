@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Plus, Trash2 } from 'lucide-react';
-import { ProductVisual } from '@product-art/ProductVisual';
+import { ProductPhoto } from '../components/ProductPhoto';
 import { useCart } from '../context/CartContext';
 import { useSite } from '../context/SiteContext';
 import { PageIntro } from '../components/PageIntro';
@@ -9,6 +9,7 @@ import { QtyInput } from '../components/QtyInput';
 import { WhatsIcon } from '../components/Brand';
 import { pad, plural } from '../lib/format';
 import { useTitle } from '../lib/useTitle';
+import { API_CROSS_ORIGIN, apiUrl } from '../lib/api';
 
 /**
  * Orçamento: o site não vende nem cobra. A lista é registrada no Sistema de Gestão
@@ -29,8 +30,10 @@ export const QuotePage = () => {
     const logQuote = () => {
         const body = JSON.stringify({ nome, empresa, cidade, obs, items: items.map(i => ({ id: i.id, name: i.name, qty: i.quantity })) });
         try {
-            if (!navigator.sendBeacon?.('/api/public/quotes', new Blob([body], { type: 'application/json' }))) {
-                fetch('/api/public/quotes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => { });
+            const url = apiUrl('/api/public/quotes');
+            // sendBeacon não faz a verificação de CORS de um JSON: com a gestão em outro endereço, usa fetch
+            if (API_CROSS_ORIGIN || !navigator.sendBeacon?.(url, new Blob([body], { type: 'application/json' }))) {
+                fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => { });
             }
         } catch { /* sem servidor: segue só pelo WhatsApp */ }
     };
@@ -71,7 +74,7 @@ export const QuotePage = () => {
                                         <div key={item.id} className="quote-row" role="row">
                                             <div className="quote-item" role="cell">
                                                 <span className="quote-n mono">{pad(i + 1)}</span>
-                                                <div className="quote-thumb"><ProductVisual product={item} size="sm" /></div>
+                                                <div className="quote-thumb"><ProductPhoto product={item} /></div>
                                                 <div className="quote-name">
                                                     <Link to={`/produtos/${item.id}`}>{item.name}</Link>
                                                     <small className="mono">{[categoryInfo(item.category)?.short ?? item.category, item.ca && `CA ${item.ca}`].filter(Boolean).join(' · ')}</small>

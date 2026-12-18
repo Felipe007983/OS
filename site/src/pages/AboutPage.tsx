@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { ProductArt } from '@product-art/ProductArt';
+import { ProductPhoto } from '../components/ProductPhoto';
+import { coverPhoto } from '../lib/photos';
 import { useSite } from '../context/SiteContext';
 import { PageIntro } from '../components/PageIntro';
 import { WhatsIcon } from '../components/Brand';
@@ -20,7 +21,7 @@ export const AboutPage = () => {
     useTitle('Empresa');
     const { settings, waLink, categories, products } = useSite();
     const lines = categories.filter(c => products.some(p => p.category === c.key));
-    const figures = products.filter(p => p.art).slice(0, 3);
+    const figures = [4, 1, 6, 19].map(id => products.find(p => p.id === id)).filter(p => p && coverPhoto(p)).slice(0, 3) as typeof products;
 
     return (
         <>
@@ -38,7 +39,7 @@ export const AboutPage = () => {
                         <p>Atendemos principalmente o setor agrícola, com conjuntos para aplicação de defensivos, bonés árabes, uniformes, perneiras, luvas e respiradores, além de itens de apoio às frentes de trabalho, como barracas sanitárias.</p>
                     </div>
                     <div className="story-figures" aria-hidden="true">
-                        {figures.map(p => <div key={p.id} className="story-figure"><ProductArt product={p} /></div>)}
+                        {figures.map(p => <ProductPhoto key={p.id} product={p} className="story-figure" />)}
                     </div>
                 </div>
             </section>
@@ -77,11 +78,11 @@ export const AboutPage = () => {
                 </div>
             </section>
 
-            <section className="contact-band">
+            <section className="contact-band on-dark">
                 <div className="wrap contact-band-grid">
                     <h2 className="h-xl">Vamos conversar sobre a sua operação.</h2>
                     <div className="contact-actions btn-stack-sm">
-                        <Link to="/produtos" className="btn btn-primary">Ver catálogo <ArrowRight size={18} /></Link>
+                        <Link to="/produtos" className="btn btn-signal">Ver catálogo <ArrowRight size={18} /></Link>
                         {settings.whatsapp && <a href={waLink()} target="_blank" rel="noreferrer" className="btn btn-line"><WhatsIcon /> Falar no WhatsApp</a>}
                     </div>
                 </div>

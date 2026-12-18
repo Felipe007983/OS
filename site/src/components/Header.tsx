@@ -1,30 +1,30 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ChevronDown, Menu, X, ClipboardList, ArrowRight } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X, ClipboardList, Search, Phone, LayoutGrid } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useSite } from '../context/SiteContext';
 import { BrandLogo, WhatsIcon } from './Brand';
 import { pad, telHref } from '../lib/format';
 
-/** Cabeçalho: marca, navegação com o índice de linhas de produto, orçamento e contato. */
+/** Cabeçalho em três faixas: aviso e contato, marca com busca e orçamento, barra das linhas de produto. */
 export const Header = () => {
     const { settings, categories, products, waLink } = useSite();
     const { cartCount } = useCart();
     const { pathname, search } = useLocation();
+    const navigate = useNavigate();
     const [menuOpen, setMenuOpen] = useState(false);
-    const [productsOpen, setProductsOpen] = useState(false);
+    const [term, setTerm] = useState('');
     const [scrolled, setScrolled] = useState(false);
-    const dropRef = useRef<HTMLDivElement>(null);
+    const [sheetTop, setSheetTop] = useState(0);
+    const headerRef = useRef<HTMLElement>(null);
+    const activeLine = pathname === '/produtos' ? new URLSearchParams(search).get('linha') : null;
 
     const lines = categories.filter(c => products.some(p => p.category === c.key));
 
-    useEffect(() => {
-        setMenuOpen(false);
-        setProductsOpen(false);
-    }, [pathname, search]);
+    useEffect(() => { setMenuOpen(false); }, [pathname, search]);
 
     useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY > 8);
+        const onScroll = () => setScrolled(window.scrollY > 40);
         onScroll();
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => window.removeEventListener('scroll', onScroll);
@@ -35,96 +35,104 @@ export const Header = () => {
         return () => { document.body.style.overflow = ''; };
     }, [menuOpen]);
 
-    useEffect(() => {
-        if (!productsOpen) return;
-        const onDown = (e: MouseEvent) => { if (dropRef.current && !dropRef.current.contains(e.target as Node)) setProductsOpen(false); };
-        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setProductsOpen(false); };
-        document.addEventListener('mousedown', onDown);
-        document.addEventListener('keydown', onKey);
-        return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
-    }, [productsOpen]);
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        const t = term.trim();
+        navigate(t ? `/produtos?busca=${encodeURIComponent(t)}` : '/produtos');
+    };
 
     return (
-        <header className={`site-header${scrolled ? ' is-scrolled' : ''}${menuOpen ? ' is-open' : ''}`}>
+        <header ref={headerRef} className={`site-header${scrolled ? ' is-scrolled' : ''}${menuOpen ? ' is-open' : ''}`}>
             <a href="#conteudo" className="skip-link">Ir para o conteúdo</a>
+            <div className="topbar">
+                <div className="wrap topbar-in">
+                    <p className="topbar-msg"><b>Direto da fábrica</b> · EPI agrícola com CA para fazendas, usinas e revendas{settings.city ? ` · ${settings.city}` : ''}</p>
+                    <div className="topbar-links">
+                        <Link to="/empresa">Quem somos</Link>
+                        <Link to="/contato">Fale conosco</Link>
+                        {settings.whatsapp && (
+                            <a href={waLink()} target="_blank" rel="noreferrer" className="topbar-wa"><WhatsIcon size={14} /> WhatsApp</a>
+                        )}
+                    </div>
+                </div>
+            </div>
+
             <div className="wrap header-bar">
+                <button
+                    className="menu-btn"
+                    onClick={() => {
+                        setSheetTop(headerRef.current?.getBoundingClientRect().bottom ?? 0);
+                        setMenuOpen(o => !o);
+                    }}
+                    aria-expanded={menuOpen}
+                    aria-controls="menu-movel"
+                    aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+                >
+                    {menuOpen ? <X size={24} /> : <Menu size={24} />}
+                </button>
+
                 <Link to="/" className="brand" aria-label="Alliança Safety, página inicial">
                     <BrandLogo />
                 </Link>
 
-                <nav className="main-nav" aria-label="Principal">
-                    <div className="nav-drop" ref={dropRef}>
-                        <button
-                            className={`nav-link${pathname.startsWith('/produtos') ? ' active' : ''}`}
-                            aria-expanded={productsOpen}
-                            aria-controls="menu-produtos"
-                            onClick={() => setProductsOpen(o => !o)}
-                        >
-                            Produtos <ChevronDown size={15} aria-hidden="true" />
-                        </button>
-                        {productsOpen && (
-                            <div className="drop-panel" id="menu-produtos">
-                                <div className="drop-intro">
-                                    <p className="eyebrow">Catálogo</p>
-                                    <p className="drop-title">{products.length} produtos em {lines.length} linhas</p>
-                                    <Link to="/produtos" className="link-arrow">Ver catálogo completo <ArrowRight size={15} /></Link>
-                                </div>
-                                <ol className="drop-list">
-                                    {lines.map((c, i) => (
-                                        <li key={c.key}>
-                                            <Link to={`/produtos?linha=${encodeURIComponent(c.key)}`}>
-                                                <span className="mono">{pad(i + 1)}</span>
-                                                <span>{c.label}</span>
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ol>
-                            </div>
-                        )}
-                    </div>
-                    <NavLink to="/empresa" className="nav-link">Empresa</NavLink>
-                    <NavLink to="/contato" className="nav-link">Contato</NavLink>
-                </nav>
+                <form className="header-search" role="search" onSubmit={submit}>
+                    <Search size={20} aria-hidden="true" />
+                    <input
+                        type="search"
+                        value={term}
+                        onChange={e => setTerm(e.target.value)}
+                        placeholder="Busque por produto, CA ou código"
+                        aria-label="Buscar produto"
+                    />
+                    <button type="submit" className="btn btn-signal">Buscar</button>
+                </form>
 
                 <div className="header-actions">
                     {settings.phoneDisplay && settings.whatsapp && (
-                        <a href={telHref(settings.whatsapp)} className="header-phone mono">{settings.phoneDisplay}</a>
+                        <a href={telHref(settings.whatsapp)} className="header-help">
+                            <Phone size={22} aria-hidden="true" />
+                            <span><small>Atendimento</small><b>{settings.phoneDisplay}</b></span>
+                        </a>
                     )}
                     <Link to="/orcamento" className="quote-link" aria-label={`Orçamento, ${cartCount} ${cartCount === 1 ? 'item' : 'itens'}`}>
-                        <ClipboardList size={18} aria-hidden="true" />
-                        <span className="quote-label">Orçamento</span>
-                        <span className={`quote-count mono${cartCount ? ' has' : ''}`}>{pad(cartCount)}</span>
+                        <span className="quote-ico">
+                            <ClipboardList size={24} aria-hidden="true" />
+                            <span className={`quote-count${cartCount ? ' has' : ''}`}>{cartCount}</span>
+                        </span>
+                        <span className="quote-label"><small>Meu</small><b>Orçamento</b></span>
                     </Link>
-                    <button
-                        className="menu-btn"
-                        onClick={() => setMenuOpen(o => !o)}
-                        aria-expanded={menuOpen}
-                        aria-controls="menu-movel"
-                        aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
-                    >
-                        {menuOpen ? <X size={22} /> : <Menu size={22} />}
-                    </button>
                 </div>
             </div>
 
-            <div className="mobile-sheet" id="menu-movel" hidden={!menuOpen}>
+            <nav className="catbar" aria-label="Linhas de produto">
+                <div className="wrap catbar-in">
+                    <NavLink to="/produtos" end className={() => `catbar-all${pathname === '/produtos' && !activeLine ? ' active' : ''}`}>
+                        <LayoutGrid size={16} aria-hidden="true" /> Todos
+                    </NavLink>
+                    {lines.map(c => (
+                        <Link key={c.key} to={`/produtos?linha=${encodeURIComponent(c.key)}`} className={activeLine === c.key ? 'active' : ''}>{c.label}</Link>
+                    ))}
+                </div>
+            </nav>
+
+            <div className="mobile-sheet" id="menu-movel" hidden={!menuOpen} style={{ top: sheetTop }}>
                 <div className="wrap">
-                    <nav aria-label="Menu" className="sheet-nav">
-                        <Link to="/produtos">Produtos</Link>
-                        <Link to="/empresa">Empresa</Link>
-                        <Link to="/contato">Contato</Link>
-                        <Link to="/orcamento">Orçamento {cartCount > 0 && <span className="mono">({pad(cartCount)})</span>}</Link>
-                    </nav>
-                    <p className="eyebrow sheet-label">Linhas de produto</p>
-                    <ol className="sheet-lines">
-                        {lines.map((c, i) => (
+                    <p className="sheet-label">Linhas de produto</p>
+                    <ul className="sheet-lines">
+                        <li><Link to="/produtos">Todos os produtos <span>{products.length}</span></Link></li>
+                        {lines.map(c => (
                             <li key={c.key}>
-                                <Link to={`/produtos?linha=${encodeURIComponent(c.key)}`}><span className="mono">{pad(i + 1)}</span> {c.label}</Link>
+                                <Link to={`/produtos?linha=${encodeURIComponent(c.key)}`}>{c.label} <span>{products.filter(p => p.category === c.key).length}</span></Link>
                             </li>
                         ))}
-                    </ol>
+                    </ul>
+                    <nav aria-label="Menu" className="sheet-nav">
+                        <Link to="/orcamento">Meu orçamento {cartCount > 0 && <span>({pad(cartCount)})</span>}</Link>
+                        <Link to="/empresa">Quem somos</Link>
+                        <Link to="/contato">Fale conosco</Link>
+                    </nav>
                     {settings.whatsapp && (
-                        <a href={waLink()} target="_blank" rel="noreferrer" className="btn btn-primary btn-block">
+                        <a href={waLink()} target="_blank" rel="noreferrer" className="btn btn-wa btn-block">
                             <WhatsIcon /> Falar no WhatsApp
                         </a>
                     )}

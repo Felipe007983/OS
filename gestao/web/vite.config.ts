@@ -49,8 +49,8 @@ export default defineConfig({
   plugins: [react(), utf8ResponseCharset()],
   resolve: {
     alias: {
-      // Ilustrações de produto compartilhadas com o site institucional
-      '@product-art': path.resolve(__dirname, '../../shared/product-art'),
+      // Ilustrações vetoriais dos produtos (cópia própria da gestão)
+      '@product-art': path.resolve(__dirname, 'src/product-art'),
     },
     dedupe: ['react', 'react-dom'],
   },
@@ -70,7 +70,6 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
-    fs: { allow: [path.resolve(__dirname, '../..')] },
     proxy,
   },
   preview: { port: 4173, proxy },

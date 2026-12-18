@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { products as fallbackProducts, type Product } from '../data/products';
 import { DEFAULT_CATEGORIES, DEFAULT_SETTINGS, buildWaLink, type CategoryInfo, type SiteSettings } from '../config/site';
+import { apiUrl } from '../lib/api';
 
 interface SiteData {
     settings: SiteSettings;
@@ -26,7 +27,7 @@ export const SiteProvider = ({ children }: { children: ReactNode }) => {
 
     const reload = useCallback(async () => {
         try {
-            const r = await fetch('/api/public/catalog', { cache: 'no-store' });
+            const r = await fetch(apiUrl('/api/public/catalog'), { cache: 'no-store' });
             if (!r.ok) return;
             const d = await r.json();
             setSettings({ ...DEFAULT_SETTINGS, ...d.settings });

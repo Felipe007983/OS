@@ -5,7 +5,7 @@ import { useSite } from '../context/SiteContext';
 import { ProductTile } from '../components/ProductTile';
 import { PageIntro } from '../components/PageIntro';
 import { WhatsIcon } from '../components/Brand';
-import { pad, plural } from '../lib/format';
+import { plural } from '../lib/format';
 import { useTitle } from '../lib/useTitle';
 
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -13,7 +13,11 @@ const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLo
 export const CatalogPage = () => {
     const { products, categories, categoryInfo, waLink, settings } = useSite();
     const [params, setParams] = useSearchParams();
-    const [q, setQ] = useState(params.get('busca') ?? '');
+    const urlQ = params.get('busca') ?? '';
+    const [q, setQ] = useState(urlQ);
+    // Busca feita no cabeçalho com o catálogo já aberto: acompanha o novo termo
+    const [lastUrlQ, setLastUrlQ] = useState(urlQ);
+    if (urlQ !== lastUrlQ) { setLastUrlQ(urlQ); setQ(urlQ); }
     // "cat" é o parâmetro do site anterior: links antigos continuam funcionando
     const selected = params.get('linha') ?? params.get('cat') ?? 'all';
     const info = selected !== 'all' ? categoryInfo(selected) : undefined;
@@ -31,9 +35,8 @@ export const CatalogPage = () => {
 
     const setLine = (key: string) => setParams(key === 'all' ? {} : { linha: key }, { replace: true });
 
-    const lineButton = (k: string, label: string, n: number, i?: number) => (
+    const lineButton = (k: string, label: string, n: number) => (
         <button key={k} className={`filter-item${selected === k ? ' on' : ''}`} onClick={() => setLine(k)} aria-pressed={selected === k}>
-            {i !== undefined && <span className="mono">{pad(i)}</span>}
             <span className="filter-label">{label}</span>
             <span className="filter-n mono">{n}</span>
         </button>
@@ -51,7 +54,7 @@ export const CatalogPage = () => {
                         <p className="eyebrow">Linhas</p>
                         <div className="filter-list" role="group">
                             {lineButton('all', 'Todos os produtos', products.length)}
-                            {lines.map((c, i) => lineButton(c.key, c.label, products.filter(p => p.category === c.key).length, i + 1))}
+                            {lines.map(c => lineButton(c.key, c.label, products.filter(p => p.category === c.key).length))}
                             {extra.map(k => lineButton(k, k, products.filter(p => p.category === k).length))}
                         </div>
                     </aside>

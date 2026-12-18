@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Plus } from 'lucide-react';
-import { ProductVisual } from '@product-art/ProductVisual';
+import { ProductPhoto } from './ProductPhoto';
 import type { Product } from '../data/products';
 import { useCart } from '../context/CartContext';
 import { useSite } from '../context/SiteContext';
@@ -24,7 +24,7 @@ export const ProductTile = ({ product }: { product: Product }) => {
     return (
         <article className="tile">
             <Link to={`/produtos/${product.id}`} className="tile-media" tabIndex={-1} aria-hidden="true">
-                <ProductVisual product={product} />
+                <ProductPhoto product={product} />
                 {product.badge && <span className="tile-badge mono">{product.badge}</span>}
             </Link>
             <div className="tile-body">

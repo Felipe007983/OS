@@ -9,15 +9,14 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      // Ilustrações de produto compartilhadas com o Sistema de Gestão
-      '@product-art': path.resolve(__dirname, '../shared/product-art'),
+      // Ilustrações vetoriais dos produtos (cópia própria do site)
+      '@product-art': path.resolve(__dirname, 'src/product-art'),
     },
     dedupe: ['react', 'react-dom'],
   },
   server: {
     port: 5180,
     host: true,
-    fs: { allow: [path.resolve(__dirname, '..')] },
     proxy: {
       '/api/public': { target: PLATFORM_API, changeOrigin: false },
       '/uploads': { target: PLATFORM_API, changeOrigin: false },

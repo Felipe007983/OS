@@ -39,7 +39,11 @@ export const createApp = () => {
     });
 
     // Fotos enviadas pelo painel (no Docker ficam no volume "uploads")
-    app.use('/uploads', express.static(config.uploadDir, { maxAge: '30d', immutable: true, fallthrough: false }));
+    // O site institucional fica em outro endereço e exibe estas fotos: libera o uso entre origens só aqui
+    app.use('/uploads', express.static(config.uploadDir, {
+        maxAge: '30d', immutable: true, fallthrough: false,
+        setHeaders: (res) => res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin'),
+    }));
 
     const api = express.Router();
     // guarda o corpo original: o aviso (webhook) do sistema de produção é conferido pela assinatura HMAC dos bytes recebidos

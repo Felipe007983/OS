@@ -1,6 +1,0 @@
-[Unit]
-Description=Alliança Safety — site institucional e Sistema de Gestão
-Wants=allianca-site.service allianca-gestao-api.service allianca-gestao-os.service allianca-gestao-worker.service
-
-[Install]
-WantedBy=multi-user.target

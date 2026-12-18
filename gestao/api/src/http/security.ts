@@ -24,7 +24,7 @@ export const securityHeaders = helmet({
 
 /**
  * CORS restritivo: só a origem configurada (APP_ORIGIN). Sem credenciais para outras origens.
- * O site e a API ficam no mesmo domínio em produção, então isso só importa em desenvolvimento.
+ * O site institucional fica em outro servidor (SITE_ORIGIN) e usa só as rotas públicas.
  */
 const isPublicPath = (path: string) => path.startsWith('/public/');
 /** Origens aceitas: o Sistema de Gestão em tudo; o site institucional só nas rotas públicas. */

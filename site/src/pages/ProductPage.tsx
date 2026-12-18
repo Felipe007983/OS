@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, Check, ClipboardList, Image as ImageIcon, Layers } from 'lucide-react';
-import { ProductVisual } from '@product-art/ProductVisual';
+import { ArrowRight, Check, ClipboardList } from 'lucide-react';
+import { ProductPhoto } from '../components/ProductPhoto';
 import { useCart } from '../context/CartContext';
 import { useSite } from '../context/SiteContext';
-import { PartViewer } from '../components/PartViewer';
 import { ProductTile } from '../components/ProductTile';
 import { PageIntro } from '../components/PageIntro';
 import { QtyInput } from '../components/QtyInput';
 import { WhatsIcon } from '../components/Brand';
 import { priceText, telHref } from '../lib/format';
+import { photosOf } from '../lib/photos';
 import { useTitle } from '../lib/useTitle';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -19,18 +19,16 @@ export const ProductPage = () => {
     const product = products.find(p => p.id === Number(id));
     const { addToCart, items } = useCart();
     const [qty, setQty] = useState(10);
-    const [view, setView] = useState<'parts' | 'photos'>('parts');
     const [photo, setPhoto] = useState(0);
     const [added, setAdded] = useState(false);
     useTitle(product?.name);
 
     if (!product) return <NotFoundPage />;
 
-    const photos = product.photos ?? (product.image ? [product.image] : []);
+    const photos = photosOf(product);
     const related = products.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4);
     const line = categoryInfo(product.category);
     const inQuote = items.find(i => i.id === product.id);
-    const showParts = !!product.art && (view === 'parts' || photos.length === 0);
     const msg = `Olá! Quero um orçamento de ${qty} un. de: ${product.name}${product.ca ? ` (CA ${product.ca})` : ''}.`;
 
     return (
@@ -54,30 +52,17 @@ export const ProductPage = () => {
             <section className="product">
                 <div className="wrap product-grid">
                     <div className="product-media">
-                        {product.art && photos.length > 0 && (
-                            <div className="seg" role="tablist" aria-label="Visualização">
-                                <button role="tab" aria-selected={showParts} className={showParts ? 'on' : ''} onClick={() => setView('parts')}><Layers size={16} /> Peças do produto</button>
-                                <button role="tab" aria-selected={!showParts} className={!showParts ? 'on' : ''} onClick={() => setView('photos')}><ImageIcon size={16} /> Fotos reais ({photos.length})</button>
-                            </div>
-                        )}
-                        {showParts ? (
-                            <PartViewer key={product.id} product={product} />
-                        ) : photos.length > 0 ? (
-                            <div className="photos">
-                                <a href={photos[photo]} target="_blank" rel="noreferrer" className="photo-main">
-                                    <img src={photos[photo]} alt={`${product.name}, foto ${photo + 1}`} />
-                                </a>
-                                {photos.length > 1 && (
-                                    <div className="photo-thumbs">
-                                        {photos.map((p, i) => (
-                                            <button key={p} className={i === photo ? 'on' : ''} onClick={() => setPhoto(i)} aria-label={`Foto ${i + 1}`}><img src={p} alt="" /></button>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        ) : (
-                            <div className="photo-main"><ProductVisual product={product} size="lg" /></div>
-                        )}
+                        <div className="photos">
+                            <ProductPhoto key={photos[photo]} product={product} src={photos[photo]} className="photo-main" eager />
+                            {photos.length > 1 && (
+                                <div className="photo-thumbs">
+                                    {photos.map((p, i) => (
+                                        <button key={p} className={i === photo ? 'on' : ''} onClick={() => setPhoto(i)} aria-label={`Foto ${i + 1}`}><img src={p} alt="" /></button>
+                                    ))}
+                                </div>
+                            )}
+                            <p className="photo-note">Foto real do produto. Cores e modelos podem variar conforme o lote.</p>
+                        </div>
                     </div>
 
                     <div className="product-info">
